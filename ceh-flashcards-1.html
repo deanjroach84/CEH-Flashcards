@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090d;
+  --surface: #0d1117;
+  --card-bg: #111820;
+  --border: #1c2a38;
+  --accent: #00d4ff;
+  --accent2: #ff6b35;
+  --green: #00ff88;
+  --red: #ff3366;
+  --muted: #3d5165;
+  --text: #d0e0f0;
+  --text-dim: #6a8098;
+  --mono: 'Share Tech Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.04) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(255,107,53,0.04) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; position: relative; z-index: 1; }
+
+/* Header */
+.hdr { margin-bottom: 40px; }
+.hdr-tag { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+h1 { font-family: var(--display); font-size: clamp(36px,7vw,60px); font-weight: 800; line-height: 1; }
+h1 em { font-style: normal; color: var(--accent); }
+.hdr-sub { margin-top: 12px; font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+
+/* Deck selector */
+.deck-nav {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px;
+}
+.deck-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 3px; padding: 8px 16px;
+  font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+  letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+  transition: all 0.2s;
+}
+.deck-btn:hover, .deck-btn.active {
+  border-color: var(--accent); color: var(--accent);
+  background: rgba(0,212,255,0.06);
+}
+.deck-btn .count { color: var(--muted); margin-left: 6px; }
+
+/* Progress */
+.progress-row { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.progress-track { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.4s ease; }
+.progress-text { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+/* Card */
+.card-wrap {
+  perspective: 1200px; height: 300px; margin-bottom: 28px; cursor: pointer;
+}
+.card-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+}
+.card-wrap.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 6px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; padding: 32px;
+  text-align: center;
+}
+.card-face.back { transform: rotateY(180deg); border-color: rgba(0,212,255,0.25); background: #0e1b26; }
+
+.card-label {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px;
+}
+.card-q {
+  font-family: var(--display); font-size: clamp(18px,3vw,26px); font-weight: 700;
+  line-height: 1.3; color: var(--text);
+}
+.card-a {
+  font-size: 15px; line-height: 1.7; color: var(--text);
+}
+.card-a strong { color: var(--accent); }
+.card-hint {
+  position: absolute; bottom: 16px; left: 0; right: 0;
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: 2px; text-align: center;
+}
+.card-deck-label {
+  position: absolute; top: 16px; left: 20px;
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: 2px;
+}
+
+/* Controls */
+.controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+.ctrl-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 3px; padding: 10px 24px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+  cursor: pointer; transition: all 0.2s; text-transform: uppercase;
+}
+.ctrl-btn.know { color: var(--green); border-color: rgba(0,255,136,0.3); }
+.ctrl-btn.know:hover { background: rgba(0,255,136,0.08); }
+.ctrl-btn.skip { color: var(--red); border-color: rgba(255,51,102,0.3); }
+.ctrl-btn.skip:hover { background: rgba(255,51,102,0.08); }
+.ctrl-btn.flip { color: var(--text-dim); }
+.ctrl-btn.flip:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Score */
+.score-row {
+  display: flex; gap: 20px; justify-content: center;
+  font-family: var(--mono); font-size: 11px;
+}
+.score-know { color: var(--green); }
+.score-skip { color: var(--red); }
+.score-left { color: var(--muted); }
+
+/* Done state */
+.done-screen {
+  display: none; text-align: center;
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 48px 32px;
+}
+.done-screen.visible { display: block; }
+.done-title { font-family: var(--display); font-size: 36px; font-weight: 800; margin-bottom: 12px; }
+.done-stats { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 24px; line-height: 2; }
+.done-stats span { color: var(--accent); }
+.restart-btn {
+  background: none; border: 1px solid var(--accent); border-radius: 3px;
+  padding: 10px 28px; font-family: var(--mono); font-size: 11px;
+  color: var(--accent); letter-spacing: 2px; cursor: pointer;
+  transition: all 0.2s; text-transform: uppercase;
+}
+.restart-btn:hover { background: rgba(0,212,255,0.1); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="hdr-tag">// CEH Active Review · Sessions 01 · 02 · 05 · 08</div>
+    <h1>Flash<em>cards</em></h1>
+    <p class="hdr-sub">Click a card to flip · Mark Know or Skip · Cards you skip re-enter the deck. Switch between session decks below.</p>
+  </div>
+
+  <div class="deck-nav" id="deckNav"></div>
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    <div class="progress-text" id="progText">0 / 0</div>
+  </div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face front">
+        <div class="card-deck-label" id="cardDeckLabel"></div>
+        <div class="card-label">QUESTION</div>
+        <div class="card-q" id="cardQ">Select a deck to begin</div>
+        <div class="card-hint">CLICK TO REVEAL ANSWER</div>
+      </div>
+      <div class="card-face back">
+        <div class="card-label">ANSWER</div>
+        <div class="card-a" id="cardA">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn flip" onclick="flipCard()">FLIP</button>
+    <button class="ctrl-btn know" onclick="markKnow()">✓ KNOW IT</button>
+    <button class="ctrl-btn skip" onclick="markSkip()">✗ SKIP</button>
+  </div>
+
+  <div class="score-row">
+    <span class="score-know">✓ Know: <span id="sKnow">0</span></span>
+    <span class="score-skip">✗ Skip: <span id="sSkip">0</span></span>
+    <span class="score-left">Remaining: <span id="sLeft">0</span></span>
+  </div>
+
+  <div class="done-screen" id="doneScreen">
+    <div class="done-title">Deck Complete 🎯</div>
+    <div class="done-stats" id="doneStats"></div>
+    <button class="restart-btn" onclick="restartDeck()">RESTART DECK</button>
+  </div>
+</div>
+
+<script>
+const decks = {
+  "S01 — Recon": [
+    { q: "What is the difference between passive and active reconnaissance?", a: "<strong>Passive recon</strong> gathers info without touching the target (OSINT, WHOIS, Google). <strong>Active recon</strong> directly interacts with the target (port scans, ping sweeps). Passive is undetectable; active leaves footprints." },
+    { q: "What does the Google Dork operator 'site:' do?", a: "<strong>site:</strong> restricts results to a specific domain. Example: <strong>site:target.com filetype:pdf</strong> finds all PDFs hosted on target.com. Essential for scoping exposed documents." },
+    { q: "What does 'filetype:' return in a Google Dork?", a: "Returns files of a specific type indexed by Google. <strong>filetype:xls site:gov</strong> finds Excel spreadsheets on government domains — often contain sensitive data like credentials or internal data." },
+    { q: "What is WHOIS and what does it reveal?", a: "<strong>WHOIS</strong> queries domain registration databases. Reveals: registrant name/email, registration date, nameservers, and registrar. Useful for identifying target ownership and contact info." },
+    { q: "Name 3 DNS record types and what each resolves.", a: "<strong>A</strong> — hostname to IPv4. <strong>MX</strong> — mail exchange server for domain. <strong>NS</strong> — authoritative nameservers. Also: <strong>CNAME</strong> (alias), <strong>TXT</strong> (verification/SPF records)." },
+    { q: "What is Shodan and why is it used in recon?", a: "<strong>Shodan</strong> is a search engine for internet-connected devices. Indexes banners from open ports. Used to find exposed services (cameras, routers, databases, ICS systems) without touching the target." },
+    { q: "What is DNS Zone Transfer and why is it dangerous?", a: "A <strong>zone transfer (AXFR)</strong> replicates all DNS records from a primary to secondary server. If misconfigured to allow any requestor, attackers get a full map of all subdomains and internal hosts." },
+    { q: "What is the difference between 'intitle:' and 'inurl:' Google Dorks?", a: "<strong>intitle:</strong> searches the HTML page title. <strong>inurl:</strong> searches within the URL path. Example: <strong>intitle:'index of' inurl:admin</strong> finds exposed admin directory listings." },
+    { q: "What information does OSINT stand for and what sources does it use?", a: "<strong>Open Source Intelligence</strong> — gathering data from publicly available sources. Includes: social media, job postings, DNS records, WHOIS, Google, Shodan, GitHub, LinkedIn, and public documents." },
+    { q: "What is the Google Dork 'cache:' used for?", a: "<strong>cache:</strong> shows Google's cached version of a page. Useful when a target has removed content — the cached version may still reveal old data, exposed paths, or removed files." },
+  ],
+  "S02 — Scanning": [
+    { q: "What is a TCP SYN (Stealth) scan and why is it preferred?", a: "Sends SYN, receives SYN-ACK (open) or RST (closed), then sends RST instead of completing the handshake. Called 'stealth' because it doesn't complete the TCP connection — often evades basic logging. Flag: <strong>nmap -sS</strong>" },
+    { q: "What is the Nmap flag for OS detection + version detection?", a: "<strong>nmap -A</strong> enables aggressive mode: OS detection, version detection, script scanning, and traceroute. Or use <strong>nmap -O -sV</strong> separately for OS detection (-O) and service version (-sV)." },
+    { q: "What does nmap -sU do and why is it slow?", a: "<strong>nmap -sU</strong> performs UDP scanning. Slow because UDP has no handshake — Nmap sends a packet and waits for ICMP 'port unreachable' for closed ports or silence (which could mean open or filtered)." },
+    { q: "How do you save Nmap output to a file in all formats?", a: "<strong>nmap -oA filename</strong> saves in all 3 formats: .nmap (normal), .xml (XML), .gnmap (grepable). Use <strong>-oN</strong> for normal only, <strong>-oX</strong> for XML, <strong>-oG</strong> for grepable." },
+    { q: "What does a port status of 'filtered' mean in Nmap?", a: "Nmap received no response and cannot determine if the port is open or closed. Usually indicates a <strong>firewall or packet filter</strong> is blocking the probe packets." },
+    { q: "What is banner grabbing and which tool does it?", a: "<strong>Banner grabbing</strong> retrieves service version info from open ports. Tools: <strong>Netcat (nc -vn target 80)</strong>, Telnet, Nmap (-sV), or curl. Reveals software name, version, and OS hints." },
+    { q: "What is NetBIOS enumeration and what port does it use?", a: "<strong>NetBIOS</strong> enumerates Windows shares, usernames, and workgroup names. Runs on <strong>port 137 (UDP)</strong> and 139 (TCP). Tool: <strong>nbtscan</strong> or nmap --script nbstat." },
+    { q: "What is the Nmap flag to scan a specific port range?", a: "<strong>nmap -p 1-1024 target</strong> scans ports 1–1024. <strong>nmap -p 80,443,22</strong> scans specific ports. <strong>nmap -p-</strong> scans all 65535 ports." },
+    { q: "What does ICMP ping sweep do and what Nmap flag triggers it?", a: "Sends ICMP echo requests to discover live hosts on a network. Flag: <strong>nmap -sn 192.168.1.0/24</strong> (ping scan, no port scan). Also called host discovery." },
+    { q: "What is the difference between a TCP Connect scan (-sT) and SYN scan (-sS)?", a: "<strong>-sT</strong> completes the full 3-way handshake — detectable, logged, but works without root privileges. <strong>-sS</strong> sends only SYN+RST, requires root/admin, leaves fewer logs. -sS is preferred for stealth." },
+  ],
+  "S05 — Session/Sniff": [
+    { q: "What is ARP Spoofing and how does it enable a MitM attack?", a: "<strong>ARP Spoofing</strong> sends fake ARP replies to associate the attacker's MAC with a legitimate IP (e.g. default gateway). Victim sends traffic to attacker instead. Attacker forwards it — creating a <strong>Man-in-the-Middle</strong> position." },
+    { q: "What is the difference between passive and active sniffing?", a: "<strong>Passive sniffing</strong> captures traffic on a hub — no packets sent, undetectable. <strong>Active sniffing</strong> injects packets (ARP spoofing, port flooding) to capture traffic on switched networks." },
+    { q: "What Wireshark display filter shows only HTTP traffic?", a: "Type <strong>http</strong> in the filter bar. For HTTPS: <strong>tls</strong>. For a specific IP: <strong>ip.addr == 192.168.1.1</strong>. For a specific port: <strong>tcp.port == 80</strong>." },
+    { q: "What is SSL Stripping and what does it do?", a: "<strong>SSL Stripping</strong> downgrades an HTTPS connection to HTTP. Attacker intercepts the initial HTTP request before the redirect to HTTPS, serving content over HTTP instead. Tool: <strong>sslstrip</strong>." },
+    { q: "How is session hijacking different from session fixation?", a: "<strong>Session hijacking</strong> steals an existing valid session token after auth. <strong>Session fixation</strong> forces the victim to use a known session ID before login, then hijacks it after they authenticate." },
+    { q: "What is a Wireshark display filter to find plain-text credentials?", a: "Use <strong>http.request.method == POST</strong> to capture form submissions, then inspect packet contents for username/password fields. Also filter <strong>ftp</strong> or <strong>telnet</strong> — both send credentials in plaintext." },
+    { q: "What is MAC flooding and what does it cause?", a: "<strong>MAC flooding</strong> overwhelms a switch's CAM table with fake MAC addresses. When the table is full, the switch fails open and broadcasts all traffic like a hub — enabling passive sniffing." },
+    { q: "What is a cookie and how can it be stolen for session hijacking?", a: "A <strong>cookie</strong> stores the session token in the browser. Stolen via: XSS (document.cookie), sniffing (if sent over HTTP), or MitM. Once stolen, attacker replays the cookie to impersonate the victim." },
+  ],
+  "S08 — PrivEsc": [
+    { q: "What is a SUID binary and why is it a privilege escalation risk?", a: "A <strong>SUID (Set User ID)</strong> binary runs with the file owner's privileges regardless of who executes it. If root owns an SUID binary and it can be abused (e.g. via GTFOBins), an attacker can spawn a root shell." },
+    { q: "Name 3 Linux privilege escalation vectors.", a: "<strong>1. SUID abuse</strong> — exploiting SUID binaries via GTFOBins. <strong>2. Sudo misconfiguration</strong> — sudo -l reveals commands runnable as root. <strong>3. Writable cron jobs</strong> — modifying a root-owned cron script to execute a reverse shell." },
+    { q: "How do you find all SUID binaries on a Linux system?", a: "Run: <strong>find / -perm -4000 -type f 2>/dev/null</strong>. This searches the entire filesystem for files with the SUID bit set, suppressing permission errors." },
+    { q: "What is GTFOBins?", a: "<strong>GTFOBins</strong> (gtfobins.github.io) is a reference of Unix binaries that can be abused to bypass security restrictions. Lists how to use common tools (vim, find, python, etc.) to spawn shells, read files, or escalate privileges." },
+    { q: "What is the 'unquoted service path' Windows PrivEsc vulnerability?", a: "When a Windows service path has spaces and isn't quoted (e.g. C:\\Program Files\\App\\service.exe), Windows tries alternative paths. An attacker places a malicious binary at C:\\Program.exe — executed as SYSTEM when the service starts." },
+    { q: "What does 'sudo -l' reveal in Linux PrivEsc?", a: "Lists commands the current user can run with <strong>sudo</strong> (possibly without a password). If it shows commands like <strong>(ALL) NOPASSWD: /usr/bin/vim</strong>, the attacker can use that binary to escalate to root." },
+    { q: "What is DLL Hijacking in Windows PrivEsc?", a: "When an app loads a DLL without a full path, Windows searches directories in order. An attacker places a malicious DLL in a writable directory earlier in the search path. When the app loads, it runs the attacker's DLL — often with elevated privileges." },
+    { q: "What is AlwaysInstallElevated and why is it dangerous?", a: "A Windows registry setting that allows MSI packages to be installed with SYSTEM privileges regardless of user rights. If both HKCU and HKLM keys are set to 1, an attacker can create a malicious MSI and get SYSTEM shell." },
+    { q: "What is persistence in post-exploitation?", a: "<strong>Persistence</strong> maintains access after a reboot or session end. Methods: adding a user, modifying startup registry keys (HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run), scheduled tasks, or creating a backdoor service." },
+    { q: "What is kernel exploitation in Linux PrivEsc?", a: "Exploiting a <strong>kernel vulnerability</strong> in the OS itself to run code as root. Example: Dirty COW (CVE-2016-5195). Identified via: <strong>uname -a</strong> to get kernel version, then searching for public exploits on exploit-db." },
+  ],
+};
+
+let currentDeck = null;
+let queue = [];
+let known = 0, skipped = 0;
+let flipped = false;
+
+function buildNav() {
+  const nav = document.getElementById('deckNav');
+  Object.keys(decks).forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'deck-btn';
+    btn.innerHTML = name + ` <span class="count">(${decks[name].length})</span>`;
+    btn.onclick = () => loadDeck(name, btn);
+    nav.appendChild(btn);
+  });
+}
+
+function loadDeck(name, btn) {
+  document.querySelectorAll('.deck-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentDeck = name;
+  queue = shuffle([...decks[name]]);
+  known = 0; skipped = 0; flipped = false;
+  document.getElementById('doneScreen').classList.remove('visible');
+  document.getElementById('cardWrap').style.display = 'block';
+  document.querySelector('.controls').style.display = 'flex';
+  document.querySelector('.score-row').style.display = 'flex';
+  showCard();
+  updateScore();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showCard() {
+  if (!queue.length) { showDone(); return; }
+  const card = queue[0];
+  document.getElementById('cardQ').innerHTML = card.q;
+  document.getElementById('cardA').innerHTML = card.a;
+  document.getElementById('cardDeckLabel').textContent = currentDeck;
+  const wrap = document.getElementById('cardWrap');
+  wrap.classList.remove('flipped');
+  flipped = false;
+  const total = decks[currentDeck].length;
+  const done = known + skipped;
+  document.getElementById('progFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progText').textContent = `${done} / ${total}`;
+}
+
+function flipCard() {
+  document.getElementById('cardWrap').classList.toggle('flipped');
+  flipped = !flipped;
+}
+
+function markKnow() {
+  if (!queue.length) return;
+  queue.shift(); known++;
+  updateScore(); showCard();
+}
+
+function markSkip() {
+  if (!queue.length) return;
+  const card = queue.shift(); queue.push(card); skipped++;
+  updateScore(); showCard();
+}
+
+function updateScore() {
+  document.getElementById('sKnow').textContent = known;
+  document.getElementById('sSkip').textContent = skipped;
+  document.getElementById('sLeft').textContent = queue.length;
+}
+
+function showDone() {
+  document.getElementById('cardWrap').style.display = 'none';
+  document.querySelector('.controls').style.display = 'none';
+  const total = decks[currentDeck].length;
+  const pct = Math.round(known / total * 100);
+  document.getElementById('doneStats').innerHTML =
+    `Deck: <span>${currentDeck}</span><br>Known: <span>${known} / ${total} (${pct}%)</span><br>Skipped during run: <span>${skipped}</span>`;
+  document.getElementById('doneScreen').classList.add('visible');
+  document.getElementById('progFill').style.width = '100%';
+  document.getElementById('progText').textContent = `${total} / ${total}`;
+}
+
+function restartDeck() {
+  const active = document.querySelector('.deck-btn.active');
+  if (active) active.click();
+}
+
+buildNav();
+</script>
+</body>
+</html>
